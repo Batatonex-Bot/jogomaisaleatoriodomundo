@@ -788,9 +788,11 @@
 
     // Moldura do portal; ele só funciona quando fragmentos e chave dimensional foram reunidos.
     const portal=world.exit, pulse=0.75+Math.sin(time*5)*0.18;
+    const gateType=gateTypeForLevel(game.level);
+    const portalReady=game.collected>=3 && game.sideKey && (!gateType || save.gates.includes(game.level));
     ctx.save();ctx.translate(portal.x,portal.y);
-    ctx.fillStyle=game.collected>=3?"#fff4":"#0005";ctx.fillRect(-16,-16,32,32);
-    ctx.strokeStyle=biome.portal;ctx.lineWidth=4;ctx.globalAlpha=game.collected>=3?pulse:0.35;
+    ctx.fillStyle=portalReady?"#fff4":"#0005";ctx.fillRect(-16,-16,32,32);
+    ctx.strokeStyle=biome.portal;ctx.lineWidth=4;ctx.globalAlpha=portalReady?pulse:0.35;
     ctx.beginPath();ctx.arc(0,0,11+Math.sin(time*4)*2,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle=biome.portal;ctx.fillRect(-4,-7,8,14);
     ctx.restore();
