@@ -254,7 +254,7 @@
     return {
       biome, anomaly, grid, start:{x:start.x*TILE+16,y:start.y*TILE+16},
       exit:{x:exit.x*TILE+16,y:exit.y*TILE+16,phase:0},
-      shards, coins, enemies, specialTiles, rift:{x:riftCell.x,y:riftCell.y,phase:rng()*6.28}, reachable, time:0,
+      shards, coins, enemies, specialTiles, rift:{x:riftCell.x,y:riftCell.y,phase:rng()*6.28}, sideVariant:Math.floor(rng()*4), reachable, time:0,
       title:"FASE "+String(level).padStart(2,"0")+" · "+levelName(level,rng), intro:pick(introLines,rng), quote:pick(quotes,rng),
       rng, meteor:null, coinRainClock:0, eventClock:0, visualSeed:Math.floor(rng()*100000)
     };
@@ -913,9 +913,16 @@
   }
 
   function sidePlatforms() {
+    const layouts = [
+      [{x:218,y:322,w:104,h:16},{x:365,y:270,w:96,h:16},{x:500,y:218,w:94,h:16},{x:615,y:158,w:112,h:16}],
+      [{x:216,y:326,w:116,h:16},{x:370,y:274,w:100,h:16},{x:490,y:220,w:104,h:16},{x:612,y:158,w:116,h:16}],
+      [{x:232,y:314,w:100,h:16},{x:368,y:260,w:104,h:16},{x:498,y:212,w:96,h:16},{x:610,y:158,w:118,h:16}],
+      [{x:214,y:320,w:108,h:16},{x:356,y:276,w:110,h:16},{x:500,y:224,w:96,h:16},{x:616,y:158,w:112,h:16}]
+    ];
+    const variant = game.world ? game.world.sideVariant : 0;
     return [
       {x:0,y:380,w:205,h:36},{x:300,y:380,w:210,h:36},{x:560,y:380,w:208,h:36},
-      {x:218,y:322,w:104,h:16},{x:365,y:270,w:96,h:16},{x:500,y:218,w:94,h:16},{x:615,y:158,w:112,h:16}
+      ...layouts[variant % layouts.length]
     ];
   }
 
