@@ -76,7 +76,7 @@
   ];
 
   function readSave() {
-    const fallback = { unlocked:1, coins:0, best:1, completed:0, runs:0, lastLevel:1, owned:["classic"], skin:"classic", score:0, muted:false };
+    const fallback = { unlocked:1, coins:0, best:1, completed:0, runs:0, lastLevel:1, owned:["classic"], skin:"classic", score:0, muted:false, gates:[] };
     try {
       const data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
       if (!data || typeof data !== "object") return fallback;
@@ -90,7 +90,8 @@
         owned: Array.isArray(data.owned) ? data.owned : ["classic"],
         skin: typeof data.skin === "string" ? data.skin : "classic",
         score: Math.max(0, Number(data.score) || 0),
-        muted: Boolean(data.muted)
+        muted: Boolean(data.muted),
+        gates: Array.isArray(data.gates) ? data.gates.filter(n => Number.isInteger(n) && n >= 10 && n <= 100) : []
       };
     } catch (_) { return fallback; }
   }
@@ -104,7 +105,8 @@
   let game = {
     active:false, paused:true, level:1, score:0, lives:3, collected:0, seed:0,
     world:null, player:null, overlayMode:"intro", particles:[], floating:[], shake:0,
-    meteorClock:0, meteor:null, flipClock:0, coinClock:0, lastQuote:0, pulseCooldown:0, pulseFx:null
+    meteorClock:0, meteor:null, flipClock:0, coinClock:0, lastQuote:0, pulseCooldown:0, pulseFx:null,
+    viewMode:"top", sidePlayer:null, sideKey:false, sidePromptClock:0
   };
   const held = new Set();
   const dirs = { up:["ArrowUp","KeyW"], down:["ArrowDown","KeyS"], left:["ArrowLeft","KeyA"], right:["ArrowRight","KeyD"] };
@@ -247,11 +249,12 @@
       const p = pick(reachable, rng);
       specialTiles.push({x:p.x,y:p.y});
     }
+    const riftCell = takeCell(7);
 
     return {
       biome, anomaly, grid, start:{x:start.x*TILE+16,y:start.y*TILE+16},
       exit:{x:exit.x*TILE+16,y:exit.y*TILE+16,phase:0},
-      shards, coins, enemies, specialTiles, reachable, time:0,
+      shards, coins, enemies, specialTiles, rift:{x:riftCell.x,y:riftCell.y,phase:rng()*6.28}, reachable, time:0,
       title:"FASE "+String(level).padStart(2,"0")+" · "+levelName(level,rng), intro:pick(introLines,rng), quote:pick(quotes,rng),
       rng, meteor:null, coinRainClock:0, eventClock:0, visualSeed:Math.floor(rng()*100000)
     };
@@ -267,6 +270,12 @@
     $("runs").textContent = String(save.runs);
     $("coins").textContent = String(save.coins);
     $("shopCoins").textContent = String(save.coins);
+  }
+
+  function gateTypeForLevel(level) {
+    if (level % 10 !== 0) return null;
+    const order = ["chess","checkers","cube"];
+    return order[(Math.floor(level / 10) - 1) % order.length];
   }
 
   function updateHud() {
@@ -285,11 +294,23 @@
     $("anomalyTag").textContent = world.anomaly.tag;
     $("objectiveOne").classList.toggle("done",game.collected>=3);
     $("objectiveOne").querySelector("i").textContent = game.collected>=3 ? "✓" : game.collected + "/3";
+    $("objectiveTwo").classList.toggle("done",game.sideKey);
+    $("objectiveTwo").querySelector("i").textContent = game.sideKey ? "✓" : "V";
     const allEnemiesCleared = world.enemies.every(e=>!e.alive);
-    $("objectiveTwo").classList.toggle("done",allEnemiesCleared);
-    $("objectiveTwo").querySelector("i").textContent = allEnemiesCleared ? "✓" : String(world.enemies.filter(e=>e.alive).length);
-    $("objectiveThree").classList.toggle("done",game.collected>=3 && game.active);
-    $("objectiveThree").querySelector("i").textContent = game.collected>=3 ? "◎" : "○";
+    $("objectiveThree").classList.toggle("done",allEnemiesCleared);
+    $("objectiveThree").querySelector("i").textContent = allEnemiesCleared ? "✓" : String(world.enemies.filter(e=>e.alive).length);
+    const gateType = gateTypeForLevel(game.level);
+    const gateCleared = !gateType || save.gates.includes(game.level);
+    $("objectiveFour").classList.toggle("done",game.collected>=3 && game.sideKey && gateCleared);
+    $("objectiveFour").querySelector("i").textContent = game.collected>=3 && game.sideKey && gateCleared ? "✓" : "○";
+    $("objectiveFive").hidden = !gateType;
+    if (gateType) {
+      const gateName = gateType==="chess" ? "Vencer no xadrez" : gateType==="checkers" ? "Vencer nas damas" : "Resolver o cubo mágico";
+      $("objectiveFive").querySelector("b").textContent = gateName;
+      $("objectiveFive").classList.toggle("done",gateCleared);
+      $("objectiveFive").querySelector("i").textContent = gateCleared ? "✓" : "✧";
+    }
+    $("missionText").textContent = world.intro + " Pegue os 3 fragmentos, atravesse o rasgo dimensional (V) e encontre o portal.";
     $("quoteText").textContent = world.quote;
     $("frameCaption").textContent = "REALIDADE.EXE · FASE " + String(game.level).padStart(2,"0");
     updateRecords();
@@ -352,6 +373,10 @@
     game.level = Math.max(1,Math.min(100,level));
     game.world = generateWorld(game.level,game.seed);
     game.player = {x:game.world.start.x,y:game.world.start.y,vx:0,vy:0,r:game.world.anomaly.id==="tiny"?5:9,invulnerable:0,blink:0};
+    game.viewMode = "top";
+    game.sidePlayer = null;
+    game.sideKey = false;
+    game.sidePromptClock = 0;
     game.lives = 3;
     game.collected = 0;
     game.active = true;
@@ -401,6 +426,13 @@
 
   function winLevel() {
     if (!game.active || game.paused) return;
+    const requiredGate = gateTypeForLevel(game.level);
+    if (requiredGate && !save.gates.includes(game.level)) {
+      const name = requiredGate === "chess" ? "XADREZ" : requiredGate === "checkers" ? "DAMAS" : "CUBO MÁGICO";
+      showOverlay("gate","PORTAL DO SETOR BLOQUEADO","O chefe perdeu, mas o fiscal da realidade exige uma partida de "+name+". Vença o desafio para continuar.","ABRIR ENIGMA","PENDÊNCIA DO DEPARTAMENTO","✧");
+      window.dispatchEvent(new CustomEvent("nada:open-challenges",{detail:{type:requiredGate,level:game.level}}));
+      return;
+    }
     game.active = false;
     held.clear();
     const clearedArena = game.world.enemies.every(e=>!e.alive);
@@ -481,6 +513,15 @@
     if (!game.active || game.paused || !game.world || !game.player) return;
     const world = game.world, player = game.player, mod = world.anomaly.id;
     world.time += dt;
+    if (game.viewMode === "side") {
+      updateSideView(dt);
+      game.shake = Math.max(0,game.shake-dt*18);
+      for (const p of game.particles) { p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=0.96; p.vy*=0.96; p.life-=dt; }
+      game.particles=game.particles.filter(p=>p.life>0);
+      for (const f of game.floating) { f.y-=25*dt; f.life-=dt; }
+      game.floating=game.floating.filter(f=>f.life>0);
+      return;
+    }
     game.pulseCooldown = Math.max(0,game.pulseCooldown-dt);
     if (game.pulseFx) { game.pulseFx.time += dt; if (game.pulseFx.time > 0.42) game.pulseFx = null; }
     updatePulseUI();
@@ -593,7 +634,12 @@
     for (const f of game.floating) { f.y-=25*dt; f.life-=dt; }
     game.floating=game.floating.filter(f=>f.life>0);
 
-    if (game.collected>=3 && Math.hypot(player.x-world.exit.x,player.y-world.exit.y)<24) winLevel();
+    if (game.collected>=3 && game.sideKey && Math.hypot(player.x-world.exit.x,player.y-world.exit.y)<24) winLevel();
+    else if (game.collected>=3 && Math.hypot(player.x-world.exit.x,player.y-world.exit.y)<24 && !game.sideKey && game.sidePromptClock<=0) {
+      notify("O portal está sem chave. Encontre o rasgo azul e troque de dimensão com V.");
+      game.sidePromptClock=2.5;
+    }
+    game.sidePromptClock=Math.max(0,game.sidePromptClock-dt);
   }
 
 
@@ -699,6 +745,7 @@
       for(let i=0;i<40;i++){ctx.fillStyle=i%2?"#26344e":"#202b43";ctx.fillRect((i*79)%W,(i*47)%H,3,3);}
       return;
     }
+    if (game.viewMode === "side") { renderSideView(); return; }
     const time=world.time, biome=world.biome;
     ctx.save();
     if (game.shake>0) ctx.translate((Math.random()-.5)*game.shake,(Math.random()-.5)*game.shake);
@@ -729,7 +776,17 @@
       }
     }
 
-    // Moldura do portal; ele só funciona quando os três fragmentos foram reunidos.
+    // Rasgo dimensional: só a perspectiva lateral revela a chave que falta.
+    const rift=world.rift;
+    ctx.save();ctx.translate(rift.x,rift.y);
+    const riftPulse=0.72+Math.sin(time*5+rift.phase)*0.18;
+    ctx.globalAlpha=riftPulse;ctx.fillStyle="#5fe8e0";ctx.fillRect(-13,-13,26,26);
+    ctx.fillStyle="#172b43";ctx.fillRect(-8,-8,16,16);
+    ctx.strokeStyle="#a4fff1";ctx.lineWidth=2;ctx.strokeRect(-6,-6,12,12);
+    ctx.fillStyle="#fff";ctx.font="bold 9px monospace";ctx.textAlign="center";ctx.fillText("V",0,3);
+    ctx.restore();
+
+    // Moldura do portal; ele só funciona quando fragmentos e chave dimensional foram reunidos.
     const portal=world.exit, pulse=0.75+Math.sin(time*5)*0.18;
     ctx.save();ctx.translate(portal.x,portal.y);
     ctx.fillStyle=game.collected>=3?"#fff4":"#0005";ctx.fillRect(-16,-16,32,32);
@@ -801,6 +858,9 @@
     if(game.collected<3) {
       ctx.fillStyle="#ffffffaa";ctx.font="10px monospace";ctx.textAlign="left";
       ctx.fillText("FRAGMENTOS: "+game.collected+"/3",13,19);
+    } else if (!game.sideKey) {
+      ctx.fillStyle="#8ffff0";ctx.font="bold 10px monospace";ctx.textAlign="left";
+      ctx.fillText("CHAVE DIMENSIONAL: PENDENTE",13,19);
     } else {
       ctx.fillStyle=biome.accent;ctx.font="bold 10px monospace";ctx.textAlign="left";
       ctx.fillText("PORTAL LIBERADO →",13,19);
@@ -815,6 +875,144 @@
     render();
     animationId=requestAnimationFrame(loop);
   }
+
+
+  function togglePerspective() {
+    if (!game.active || game.paused || !game.world || !game.player) return;
+    if (game.viewMode === "top") {
+      const distance = Math.hypot(game.player.x-game.world.rift.x,game.player.y-game.world.rift.y);
+      if (distance > 34) { notify("Chegue perto do rasgo azul para atravessar dimensões."); return; }
+      game.viewMode = "side";
+      game.sidePlayer = {x:62,y:350,vx:0,vy:0,w:18,h:24,onGround:false,anim:0};
+      held.clear();
+      announce("PERSPECTIVA LATERAL · GRAVIDADE ATIVADA");
+      $("frameCaption").textContent = "REALIDADE.EXE · PERSPECTIVA LATERAL";
+      $("viewButton").textContent = "V VOLTAR";
+      $("viewTouchButton").textContent = "V";
+      notify("Pegue a chave no alto e alcance o portal do outro lado.");
+      return;
+    }
+    const p = game.sidePlayer;
+    if (!p || Math.hypot(p.x-728,p.y-350)>62) {
+      notify(game.sideKey ? "O portal de retorno fica no canto direito." : "A chave dimensional está no alto. Depois, alcance o portal à direita.");
+      return;
+    }
+    if (!game.sideKey) { notify("Ainda falta a chave que fica no alto da sala."); return; }
+    game.viewMode = "top";
+    game.player.x = game.world.rift.x;
+    game.player.y = game.world.rift.y;
+    game.player.vx = 0; game.player.vy = 0;
+    held.clear();
+    $("frameCaption").textContent = "REALIDADE.EXE · FASE " + String(game.level).padStart(2,"0");
+    $("viewButton").textContent = "V MUDAR DIMENSÃO";
+    updateHud();
+    announce("CHAVE DIMENSIONAL OBTIDA");
+    notify("Você voltou à vista de cima. O portal principal já pode ser aberto.");
+  }
+
+  function sidePlatforms() {
+    return [
+      {x:0,y:380,w:205,h:36},{x:300,y:380,w:210,h:36},{x:560,y:380,w:208,h:36},
+      {x:218,y:322,w:104,h:16},{x:365,y:270,w:96,h:16},{x:500,y:218,w:94,h:16},{x:615,y:158,w:112,h:16}
+    ];
+  }
+
+  function updateSideView(dt) {
+    const p=game.sidePlayer;
+    if(!p)return;
+    p.anim+=dt;
+    const left=held.has("ArrowLeft")||held.has("KeyA");
+    const right=held.has("ArrowRight")||held.has("KeyD");
+    const jump=held.has("Space")||held.has("ArrowUp")||held.has("KeyW");
+    const wasGrounded=p.onGround;
+    p.vx=((right?1:0)-(left?1:0))*190;
+    p.x=Math.max(p.w/2,Math.min(W-p.w/2,p.x+p.vx*dt));
+    if(jump&&p.onGround){p.vy=-365;p.onGround=false;beep(500,0.07,"square",0.03);}
+    const oldBottom=p.y+p.h/2;
+    p.vy=Math.min(620,p.vy+900*dt);
+    p.y+=p.vy*dt;
+    p.onGround=false;
+    const newBottom=p.y+p.h/2;
+    for(const platform of sidePlatforms()){
+      const horizontal=p.x+p.w/2>platform.x && p.x-p.w/2<platform.x+platform.w;
+      if(horizontal&&p.vy>=0&&oldBottom<=platform.y+2&&newBottom>=platform.y){
+        p.y=platform.y-p.h/2;p.vy=0;p.onGround=true;break;
+      }
+    }
+    if(p.y>H+50){p.x=62;p.y=350;p.vx=0;p.vy=0;game.shake=5;notify("Você caiu na burocracia. Recomeçando a sala.");}
+    if(!game.sideKey&&Math.hypot(p.x-666,p.y-126)<25){
+      game.sideKey=true;burst(666,126,"#9dfff1",20);floatText(666,108,"CHAVE OBTIDA","#9dfff1");
+      updateHud();beep(850,0.2,"triangle",0.05);announce("CHAVE DIMENSIONAL · OBRIGATÓRIA");
+    }
+    if(game.sideKey&&Math.hypot(p.x-728,p.y-350)<31&&game.sidePromptClock<=0){
+      notify("Aperte V para voltar à perspectiva superior.");game.sidePromptClock=2;
+    }
+    $("viewButton").textContent="V VOLTAR";
+    $("viewTouchButton").textContent="V";
+    if(wasGrounded&&!p.onGround&&p.vy>0)beep(110,0.03,"square",0.01);
+  }
+
+  function renderSideView() {
+    const world=game.world,p=game.sidePlayer;
+    const biome=world.biome,t=world.time;
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,biome.sky);sky.addColorStop(1,"#111525");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    for(let i=0;i<22;i++){
+      const x=(i*53+(world.visualSeed%67))%W,y=30+(i*71)%260;
+      ctx.fillStyle="#ffffff22";ctx.fillRect(x,y,2+(i%3),2+(i%2));
+    }
+    for(let i=0;i<8;i++){
+      const x=i*105-22;
+      ctx.fillStyle=biome.wall2;ctx.fillRect(x,250-(i%3)*27,74,160);
+      ctx.fillStyle=biome.wall;ctx.fillRect(x+8,260-(i%3)*27,58,150);
+      ctx.fillStyle="#ffffff18";ctx.fillRect(x+14,270-(i%3)*27,8,22);
+    }
+    ctx.fillStyle="#ffffff12";ctx.fillRect(0,384,W,32);
+    for(const platform of sidePlatforms()){
+      ctx.fillStyle="#0008";ctx.fillRect(platform.x,platform.y+7,platform.w,platform.h);
+      ctx.fillStyle=biome.wall;ctx.fillRect(platform.x,platform.y,platform.w,platform.h);
+      ctx.fillStyle=biome.accent;ctx.fillRect(platform.x,platform.y,platform.w,4);
+      ctx.fillStyle="#ffffff20";for(let x=platform.x+8;x<platform.x+platform.w-4;x+=18)ctx.fillRect(x,platform.y+7,3,3);
+    }
+    // Small, visible hazard strips make jumps matter without hiding the route.
+    ctx.fillStyle="#ff7b9e";
+    ctx.fillRect(330,374,25,6);ctx.fillRect(524,374,23,6);
+    ctx.fillStyle="#ffb2c6";ctx.fillRect(334,373,4,3);ctx.fillRect(529,373,4,3);
+    if(!game.sideKey){
+      ctx.save();ctx.translate(666,126+Math.sin(t*4)*4);
+      ctx.fillStyle="#9dfff1";ctx.globalAlpha=.2;ctx.fillRect(-17,-17,34,34);
+      ctx.globalAlpha=1;ctx.fillStyle="#7ce7dd";ctx.fillRect(-5,-13,10,26);ctx.fillRect(-12,-5,24,10);
+      ctx.fillStyle="#fff";ctx.fillRect(-2,-10,4,5);ctx.restore();
+    }
+    ctx.save();ctx.translate(728,350);
+    ctx.strokeStyle=game.sideKey?"#85ffe7":"#67718d";ctx.lineWidth=4;
+    ctx.globalAlpha=game.sideKey?.85:.4;ctx.beginPath();ctx.arc(0,0,17+Math.sin(t*5)*2,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle=game.sideKey?"#6ee8d6":"#5a6381";ctx.fillRect(-5,-9,10,18);ctx.restore();
+    if(p)drawPixelCharacter(p.x,p.y,currentSkin().color,1,save.skin,false);
+    ctx.fillStyle="#ffffffdc";ctx.font="bold 11px monospace";ctx.textAlign="left";
+    ctx.fillText("PERSPECTIVA LATERAL · SALTE ENTRE PLATAFORMAS",14,20);
+    ctx.fillStyle=game.sideKey?"#9dfff1":"#ffd878";ctx.fillText(game.sideKey?"CHAVE DIMENSIONAL: OK":"OBJETIVO: ALCANCE A CHAVE NO ALTO",14,38);
+    ctx.fillStyle="#ffffff99";ctx.font="9px monospace";ctx.fillText("A/D OU ←/→: ANDAR   SPACE: PULAR   V: VOLTAR NO PORTAL",14,H-10);
+    for(const part of game.particles){ctx.globalAlpha=Math.max(0,part.life/part.max);ctx.fillStyle=part.color;ctx.fillRect(part.x,part.y,part.size,part.size);}
+    ctx.globalAlpha=1;
+  }
+
+  window.addEventListener("nada:challenge-complete",event=>{
+    const detail=event.detail||{},required=gateTypeForLevel(game.level);
+    if(detail.level!==game.level||detail.type!==required)return;
+    if(!save.gates.includes(game.level))save.gates.push(game.level);
+    persist();updateHud();
+    $("challengeModal").hidden=true;
+    showOverlay("gatecleared","ENIGMA VENCIDO.","O fiscal assinou o documento. O portal do setor foi liberado. Volte ao jogo e atravesse a saída.","CONTINUAR","CARIMBO OFICIAL","✓");
+  });
+
+  window.NadaGame = {
+    getLevel:()=>game.level,
+    getRequiredChallenge:()=>gateTypeForLevel(game.level),
+    getView:()=>game.viewMode,
+    getProgress:()=>({shards:game.collected,sideKey:game.sideKey,gateCleared:save.gates.includes(game.level)})
+  };
 
   function renderLevelGrid() {
     const grid=$("levelGrid");
@@ -874,7 +1072,7 @@
   }
 
   function closeModals() {
-    for(const id of ["levelModal","shopModal","helpModal"])$(id).hidden=true;
+    for(const id of ["levelModal","shopModal","helpModal","challengeModal"])$(id).hidden=true;
   }
 
   $("overlayAction").addEventListener("click",()=>{
@@ -883,6 +1081,8 @@
     else if(mode==="victory") { save.lastLevel=1; beginGame(); }
     else if(mode==="pause") { hideOverlay(); $("pauseButton").textContent="Ⅱ PAUSAR"; }
     else if(mode==="levelwin") startLevel(Math.min(100,game.level+1));
+    else if(mode==="gate") window.dispatchEvent(new CustomEvent("nada:open-challenges",{detail:{type:gateTypeForLevel(game.level),level:game.level}}));
+    else if(mode==="gatecleared") { hideOverlay(); $("pauseButton").textContent="Ⅱ PAUSAR"; }
     else if(mode==="dead") { game.seed=randomSeed();game.score=0;startLevel(Math.min(game.level,save.unlocked)); }
   });
   $("pauseButton").addEventListener("click",pauseGame);
@@ -891,6 +1091,10 @@
   $("pulseTouchButton").addEventListener("click",activatePulse);
   $("levelsButton").addEventListener("click",()=>openModal("levelModal"));
   $("shopButton").addEventListener("click",()=>openModal("shopModal"));
+  $("viewButton").addEventListener("click",togglePerspective);
+  $("viewTouchButton").addEventListener("click",togglePerspective);
+  $("jumpTouchButton").addEventListener("pointerdown",e=>{e.preventDefault();held.add("Space");});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(type=>$("jumpTouchButton").addEventListener(type,()=>held.delete("Space")));
   $("helpButton").addEventListener("click",()=>openModal("helpModal"));
   $("soundButton").addEventListener("click",()=>{
     save.muted=!save.muted;persist();
@@ -900,7 +1104,7 @@
   });
   $("recordsReset").addEventListener("click",()=>{
     if(!window.confirm("Zerar moedas, recordes e fases desbloqueadas? Esta ação não pode ser desfeita."))return;
-    save={unlocked:1,coins:0,best:1,completed:0,runs:0,lastLevel:1,owned:["classic"],skin:"classic",score:0,muted:save.muted};
+    save={unlocked:1,coins:0,best:1,completed:0,runs:0,lastLevel:1,owned:["classic"],skin:"classic",score:0,muted:save.muted,gates:[]};
     game.score=0;persist();updateHud();renderShop();renderLevelGrid();
     notify("Registro apagado. A história começa de novo.");
   });
@@ -910,12 +1114,17 @@
   window.addEventListener("keydown",e=>{
     if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
     if(e.code==="Escape") {
-      if(!$("levelModal").hidden||!$("shopModal").hidden||!$("helpModal").hidden)closeModals();
+      if(!$("levelModal").hidden||!$("shopModal").hidden||!$("helpModal").hidden||!$("challengeModal").hidden)closeModals();
       else pauseGame();
       return;
     }
     if(e.code==="KeyR" && game.active){restartLevel();return;}
-    if(e.code==="Space"){if(!e.repeat)activatePulse();return;}
+    if(e.code==="KeyV"){if(!e.repeat)togglePerspective();return;}
+    if(e.code==="Space"){
+      if(game.viewMode==="side")held.add(e.code);
+      else if(!e.repeat)activatePulse();
+      return;
+    }
     if(e.code==="KeyM"){save.muted=!save.muted;persist();$("soundButton").textContent=save.muted?"♫̸":"♫";return;}
     held.add(e.code);
   });
