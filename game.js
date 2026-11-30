@@ -885,7 +885,7 @@
       const distance = Math.hypot(game.player.x-game.world.rift.x,game.player.y-game.world.rift.y);
       if (distance > 34) { notify("Chegue perto do rasgo azul para atravessar dimensões."); return; }
       game.viewMode = "side";
-      game.sidePlayer = {x:62,y:350,vx:0,vy:0,w:18,h:24,onGround:false,anim:0};
+      game.sidePlayer = {x:62,y:350,vx:0,vy:0,w:18,h:24,onGround:false,anim:0,jumpWasDown:false};
       held.clear();
       announce("PERSPECTIVA LATERAL · GRAVIDADE ATIVADA");
       $("frameCaption").textContent = "REALIDADE.EXE · PERSPECTIVA LATERAL";
@@ -927,10 +927,12 @@
     const left=held.has("ArrowLeft")||held.has("KeyA");
     const right=held.has("ArrowRight")||held.has("KeyD");
     const jump=held.has("Space")||held.has("ArrowUp")||held.has("KeyW");
+    const jumpPressed=jump&&!p.jumpWasDown;
+    p.jumpWasDown=jump;
     const wasGrounded=p.onGround;
     p.vx=((right?1:0)-(left?1:0))*190;
     p.x=Math.max(p.w/2,Math.min(W-p.w/2,p.x+p.vx*dt));
-    if(jump&&p.onGround){p.vy=-365;p.onGround=false;beep(500,0.07,"square",0.03);}
+    if(jumpPressed&&p.onGround){p.vy=-365;p.onGround=false;beep(500,0.07,"square",0.03);}
     const oldBottom=p.y+p.h/2;
     p.vy=Math.min(620,p.vy+900*dt);
     p.y+=p.vy*dt;
@@ -1096,7 +1098,7 @@
   $("shopButton").addEventListener("click",()=>openModal("shopModal"));
   $("viewButton").addEventListener("click",togglePerspective);
   $("viewTouchButton").addEventListener("click",togglePerspective);
-  $("jumpTouchButton").addEventListener("pointerdown",e=>{e.preventDefault();held.add("Space");});
+  $("jumpTouchButton").addEventListener("pointerdown",e=>{e.preventDefault();held.add("Space");e.currentTarget.setPointerCapture(e.pointerId);});
   ["pointerup","pointercancel","lostpointercapture"].forEach(type=>$("jumpTouchButton").addEventListener(type,()=>held.delete("Space")));
   $("helpButton").addEventListener("click",()=>openModal("helpModal"));
   $("soundButton").addEventListener("click",()=>{
