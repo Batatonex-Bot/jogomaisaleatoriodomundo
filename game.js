@@ -39,6 +39,10 @@
 
   const levelAdjectives = ["Quase","Muito","Pouco","Absolutamente","Suspeitamente","Desnecessariamente","Ultra","Meio","Incrivelmente","Provavelmente","Totalmente","Levemente","Ilegalmente","Amargamente","Cósmico","Radioativo","Molhado","Quadrado","Tímido","Barulhento"];
   const levelNouns = ["Picles","Pombo","Liquidificador","Chinelo","Abacaxi","Wi-Fi","Parafuso","Travesseiro","Dinossauro","Boleto","Elevador","Macarrão","Geladeira","Cacto","Teclado","Biscoito","Satélite","Bigode","Carregador","Capivara"];
+  const bossNames = ["Pombo Fiscal","Carrinho de Compra","Cacto do RH","Gerente das Bananas","Tubarão de Concreto","Geleia Real","Roteador Supremo","Pão de Guerra","Planeta Sem Senha","Auditor da Realidade"];
+  const bossDashMultipliers = [2.1,1.7,2.4,1.8,2.0,2.3,1.75,2.2,1.9,2.5];
+  const bossDashIntervals = [3.2,4.4,3.6,5.0,3.8,4.6,3.4,4.2,3.7,3.1];
+
   const quotes = [
     "A geladeira não está pronta para essa conversa.",
     "O pombo tem um plano. Ele não compartilhou.",
@@ -235,7 +239,7 @@
     }
     if (level % 10 === 0) {
       const p = takeCell(8);
-      enemies.push({x:p.x,y:p.y,r:18,speed:48+level*0.2,phase:0,boss:true,hp:3,alive:true,stun:0});
+      enemies.push({x:p.x,y:p.y,r:18,speed:48+level*0.2,phase:0,boss:true,bossName:bossNames[biomeIndex],bossIndex:biomeIndex,dash:0,dashClock:1.4,hp:3,alive:true,stun:0});
     }
 
     const specialTiles = [];
@@ -525,7 +529,12 @@
       if (enemy.stun>0) { enemy.stun-=dt; continue; }
       const vx = player.x-enemy.x, vy = player.y-enemy.y;
       const length = Math.max(1,Math.hypot(vx,vy));
-      const es = enemy.speed * (enemy.boss?0.78:1);
+      let es = enemy.speed * (enemy.boss?0.78:1);
+      if(enemy.boss){
+        enemy.dashClock-=dt;
+        if(enemy.dashClock<=0){enemy.dash=0.62;enemy.dashClock=bossDashIntervals[enemy.bossIndex%bossDashIntervals.length];}
+        if(enemy.dash>0){enemy.dash=Math.max(0,enemy.dash-dt);es*=bossDashMultipliers[enemy.bossIndex%bossDashMultipliers.length];}
+      }
       const ex = (vx/length)*es*dt, ey=(vy/length)*es*dt;
       const oldX=enemy.x,oldY=enemy.y;
       moveEntity(enemy,ex,0,enemy.r);
@@ -661,7 +670,8 @@
     ctx.translate(Math.round(enemy.x),Math.round(enemy.y));
     const bob=Math.sin(time*5+enemy.phase)*1.5;
     ctx.fillStyle="#0007";ctx.fillRect(-enemy.r,enemy.r-1,enemy.r*2+4,4);
-    const main=enemy.boss?"#ff627d":game.world.biome.enemy;
+    const bossColors=["#ff627d","#ffa45f","#9be46d","#f0cf63","#68d8ed","#f48db4","#87a6ff","#f6b66d","#c69aff","#ff7cd1"];
+    const main=enemy.boss?bossColors[enemy.bossIndex%bossColors.length]:game.world.biome.enemy;
     ctx.fillStyle=main;
     ctx.fillRect(-enemy.r,-enemy.r+bob,enemy.r*2,enemy.r*2);
     ctx.fillStyle="#ffe8d7";
@@ -673,7 +683,8 @@
     if (enemy.boss) {
       ctx.fillStyle="#ffd86c";ctx.fillRect(-7,-enemy.r-7+bob,14,4);
       ctx.fillStyle="#fff2a3";ctx.fillRect(-4,-enemy.r-10+bob,8,4);
-      ctx.fillStyle="#fff";ctx.font="9px monospace";ctx.textAlign="center";ctx.fillText("CHEFE",-1,-enemy.r-13+bob);
+      if(enemy.dash>0){ctx.fillStyle="#ffffff44";ctx.fillRect(-enemy.r-4,-enemy.r-4,enemy.r*2+8,enemy.r*2+8);}
+      ctx.fillStyle="#fff";ctx.font="8px monospace";ctx.textAlign="center";ctx.fillText((enemy.bossName||"CHEFE").toUpperCase().slice(0,19),0,-enemy.r-13+bob);
       for(let i=0;i<enemy.hp;i++){ctx.fillStyle="#ff667e";ctx.fillRect(-9+i*7,enemy.r+4,5,3);}
     }
     ctx.restore();
