@@ -1,4 +1,4 @@
-const CACHE_NAME = "nada-faz-sentido-v2";
+const CACHE_NAME = "nada-faz-sentido-v3";
 const ASSETS = ["./", "./index.html", "./styles.css", "./game.js", "./challenge-games.js", "./manifest.webmanifest", "./favicon.svg"];
 
 self.addEventListener("install", event => {
