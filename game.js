@@ -248,7 +248,7 @@
       biome, anomaly, grid, start:{x:start.x*TILE+16,y:start.y*TILE+16},
       exit:{x:exit.x*TILE+16,y:exit.y*TILE+16,phase:0},
       shards, coins, enemies, specialTiles, reachable, time:0,
-      title:levelName(level,rng), intro:pick(introLines,rng), quote:pick(quotes,rng),
+      title:"FASE "+String(level).padStart(2,"0")+" · "+levelName(level,rng), intro:pick(introLines,rng), quote:pick(quotes,rng),
       rng, meteor:null, coinRainClock:0, eventClock:0, visualSeed:Math.floor(rng()*100000)
     };
   }
@@ -301,12 +301,14 @@
     $("overlayTitle").textContent = title;
     $("overlayText").textContent = text;
     $("overlayAction").innerHTML = button + " <span>→</span>";
-    $("overlayFoot").textContent = mode==="intro" ? "WASD ou setas para andar · ESC para pausar" : "Seu progresso fica salvo neste navegador";
+    $("overlayFoot").textContent = mode==="intro" ? "WASD ou setas para andar · SPACE usa o pulso · ESC para pausar" : "Seu progresso fica salvo neste navegador";
+    updatePulseUI();
   }
 
   function hideOverlay() {
     $("overlay").classList.add("hidden");
     game.paused = false;
+    updatePulseUI();
   }
 
   function notify(message) {
@@ -591,8 +593,8 @@
     const touch=$("pulseTouchButton");
     const cooling=game.pulseCooldown>0;
     const label=cooling ? "✹ PULSO " + game.pulseCooldown.toFixed(1) + "s" : "✹ PULSO";
-    if(button){button.textContent=label;button.disabled=cooling||!game.active;}
-    if(touch){touch.disabled=cooling||!game.active;touch.style.opacity=cooling?".45":"1";}
+    if(button){button.textContent=label;button.disabled=cooling||!game.active||game.paused;}
+    if(touch){touch.disabled=cooling||!game.active||game.paused;touch.style.opacity=cooling?".45":"1";}
   }
 
   function activatePulse() {
