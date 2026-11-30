@@ -219,7 +219,7 @@
       return {x:cell.x*TILE+TILE/2, y:cell.y*TILE+TILE/2, cx:cell.x, cy:cell.y};
     }
 
-    const shards = [takeCell(5),takeCell(5),takeCell(5)].map((p,i)=>({x:p.x,y:p.y,phase:rng()*6.28,id:i}));
+    const shards = [takeCell(5),takeCell(5),takeCell(5)].map((p,i)=>({x:p.x,y:p.y,phase:rng()*6.28,id:i,alive:true}));
     const coins = [];
     const coinCount = 4 + Math.floor(level / 12);
     for (let i=0;i<coinCount;i++) {
@@ -281,8 +281,8 @@
     $("anomalyTag").textContent = world.anomaly.tag;
     $("objectiveOne").classList.toggle("done",game.collected>=3);
     $("objectiveOne").querySelector("i").textContent = game.collected>=3 ? "✓" : game.collected + "/3";
-    $("objectiveTwo").classList.toggle("done",world.enemies.every(e=>!e.alive));
-    $("objectiveTwo").querySelector("i").textContent = world.enemies.every(e=>!e.alive) ? "✓" : "!";
+    $("objectiveTwo").classList.toggle("done",game.lives>0);
+    $("objectiveTwo").querySelector("i").textContent = game.lives>0 ? "✓" : "!";
     $("objectiveThree").classList.toggle("done",game.collected>=3 && game.active);
     $("objectiveThree").querySelector("i").textContent = game.collected>=3 ? "◎" : "○";
     $("quoteText").textContent = world.quote;
@@ -807,7 +807,8 @@
 
   $("overlayAction").addEventListener("click",()=>{
     const mode=game.overlayMode;
-    if(mode==="intro" || mode==="victory") beginGame();
+    if(mode==="intro") beginGame();
+    else if(mode==="victory") { save.lastLevel=1; beginGame(); }
     else if(mode==="pause") { hideOverlay(); $("pauseButton").textContent="Ⅱ PAUSAR"; }
     else if(mode==="levelwin") startLevel(Math.min(100,game.level+1));
     else if(mode==="dead") { game.seed=randomSeed();game.score=0;startLevel(Math.min(game.level,save.unlocked)); }
