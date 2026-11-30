@@ -153,3 +153,60 @@ Uma versão é considerada pronta para publicação quando:
 - Os arquivos estáticos carregam sem depender de um backend.
 
 **Princípio de produção:** aumentar o conteúdo e a variedade, não o peso do download. A arte procedural oferece um mundo visualmente rico sem obrigar o jogador a baixar 1 GB de arquivos repetidos.
+
+
+## 11. Perspectiva dupla e puzzles dimensionais
+
+Cada fase agora contém um rasgo dimensional. A área principal usa a perspectiva superior: o jogador explora o labirinto, coleta os três fragmentos, desvia das criaturas e procura o rasgo. Ao pressionar **V** perto dele, a câmera muda para uma sala lateral de plataforma.
+
+Na perspectiva lateral, a gravidade entra em ação. O jogador corre, salta entre plataformas, evita pequenos perigos e alcança a chave dimensional localizada no alto. Depois precisa chegar ao portal de retorno e pressionar **V** para voltar à vista superior. A chave é obrigatória para abrir a saída principal.
+
+Os controles são:
+- Vista superior: WASD/setas e SPACE para o pulso.
+- Vista lateral: A/D ou setas para correr, SPACE para pular e V no portal de retorno.
+- Celular: direcional, botão de pulo e botão V.
+
+A mudança de perspectiva é uma regra de progressão, não apenas uma opção visual.
+
+## 12. Enigmas dos checkpoints
+
+A cada décima fase, o jogador precisa vencer o chefe e resolver um jogo de tabuleiro ou lógica para abrir o portal do setor. O botão **ENIGMAS** também permite jogar os três desafios fora dos checkpoints.
+
+| Fase | Enigma exigido |
+|---|---|
+| 10 | Xadrez |
+| 20 | Damas |
+| 30 | Cubo mágico |
+| 40 | Xadrez |
+| 50 | Damas |
+| 60 | Cubo mágico |
+| 70 | Xadrez |
+| 80 | Damas |
+| 90 | Cubo mágico |
+| 100 | Xadrez |
+
+### Xadrez contra o PomboBot
+
+- O jogador joga de brancas.
+- `chess.js` valida as jogadas, xeque, xeque-mate, roque, promoção e empate.
+- Stockfish 19 Lite roda no navegador por WebAssembly e Web Worker.
+- O motor pesquisa com MultiPV 3 e profundidade 13.
+- Em algumas respostas, o motor escolhe intencionalmente a segunda ou terceira linha em vez da melhor e admite o erro em uma mensagem.
+- Se o jogador perder por xeque-mate, o motor provoca. Se o motor perder, reconhece a derrota.
+- O motor e as regras são carregados sob demanda; a primeira partida de xadrez requer conexão com a internet.
+
+### Damas
+
+- Tabuleiro 8×8 com 12 peças por lado.
+- Captura obrigatória, captura múltipla e coroação.
+- Damas podem percorrer várias casas na diagonal.
+- O rival utiliza minimax com poda alfa-beta e avaliação de material/posição.
+
+### Cubo mágico
+
+- O estado é representado por adesivos em coordenadas tridimensionais.
+- As faces U, D, L, R, F e B possuem giros nos dois sentidos.
+- O embaralhamento usa uma sequência de movimentos válida.
+- A dica aplica o inverso do último movimento registrado.
+- A vitória só acontece quando as seis faces estão uniformes.
+
