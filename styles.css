@@ -196,3 +196,6 @@ h1 em{font-style:normal;color:var(--yellow);text-shadow:3px 3px 0 #6b5c2b}
 .jump-touch{display:none}
 .canvas-wrap.side-view .jump-touch{display:block}
 .canvas-wrap.side-view .pulse-touch{display:none}
+
+@media(min-width:761px){.canvas-wrap.side-view .jump-touch{display:none}}
+@media(max-width:760px){.canvas-wrap.side-view .jump-touch{display:block}}
