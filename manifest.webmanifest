@@ -1,0 +1,14 @@
+{
+  "name": "O Jogo Mais Aleatório do Mundo",
+  "short_name": "NADA",
+  "description": "100 fases de caos pixelizado. Nada faz sentido. Esse é o objetivo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0e1a",
+  "theme_color": "#101326",
+  "orientation": "landscape",
+  "icons": [
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
