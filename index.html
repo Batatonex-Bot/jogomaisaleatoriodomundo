@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101326">
+  <meta name="description" content="100 fases de caos pixelizado. Nada faz sentido. Esse é o objetivo.">
+  <title>O Jogo Mais Aleatório do Mundo</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Início">
+        <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
+        <span><b>NADA</b><small>FAZ SENTIDO</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="save-status" id="saveStatus">● SALVO LOCALMENTE</span>
+        <button class="icon-button" id="soundButton" aria-label="Alternar som" title="Som">♫</button>
+        <button class="icon-button" id="helpButton" aria-label="Ajuda" title="Ajuda">?</button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <div class="eyebrow"><span class="pulse-dot"></span> SIMULADOR DE DECISÕES QUESTIONÁVEIS</div>
+        <h1>O JOGO MAIS <em>ALEATÓRIO</em><br>DO MUNDO<span class="title-dot">.</span></h1>
+        <p>100 fases. Nenhuma explicação. Um pombo que sabe demais.</p>
+      </div>
+      <div class="intro-stamp"><span>100</span><small>FASES DE<br>ABSOLUTO<br>DESCONTROLE</small></div>
+    </section>
+
+    <main class="game-layout">
+      <section class="play-column">
+        <div class="game-frame">
+          <div class="frame-top">
+            <div class="window-lights"><i></i><i></i><i></i></div>
+            <div class="frame-caption" id="frameCaption">REALIDADE.EXE · NÃO RESPONDE</div>
+            <div class="live-tag"><span></span> AO VIVO</div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="gameCanvas" width="768" height="416" aria-label="Área do jogo"></canvas>
+            <div class="overlay" id="overlay">
+              <div class="overlay-card">
+                <div class="overlay-kicker" id="overlayKicker">APRESENTA</div>
+                <div class="overlay-icon" id="overlayIcon">?</div>
+                <h2 id="overlayTitle">A realidade pediu demissão.</h2>
+                <p id="overlayText">Colete os 3 fragmentos, encontre o portal e tente não discutir com os objetos.</p>
+                <button class="primary-button" id="overlayAction">COMEÇAR O CAOS <span>→</span></button>
+                <div class="overlay-foot" id="overlayFoot">WASD ou setas para andar · ESC para pausar</div>
+              </div>
+            </div>
+            <div class="level-toast" id="levelToast"></div>
+            <div class="touch-controls" id="touchControls" aria-label="Controles de toque">
+              <button data-dir="up" aria-label="Cima">▲</button>
+              <div><button data-dir="left" aria-label="Esquerda">◀</button><button data-dir="down" aria-label="Baixo">▼</button><button data-dir="right" aria-label="Direita">▶</button></div>
+            </div>
+          </div>
+          <div class="frame-bottom">
+            <div><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> <small>MOVER</small></div>
+            <div><span class="keycap">ESC</span> <small>PAUSAR</small></div>
+            <div class="frame-build">BUILD 100.0 · v1.0.0</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="secondary-button" id="pauseButton">Ⅱ PAUSAR</button>
+          <button class="secondary-button" id="restartButton">↻ REINICIAR FASE</button>
+          <button class="secondary-button" id="levelsButton">▦ FASES</button>
+          <button class="secondary-button" id="shopButton">✦ LOJA</button>
+        </div>
+        <div class="quote-strip"><span class="quote-mark">“</span><span id="quoteText">A geladeira não está pronta para essa conversa.</span><span class="quote-author">— FILOSOFIA DO POMBO</span></div>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel status-panel">
+          <div class="panel-heading"><span>STATUS DA SIMULAÇÃO</span><span class="tiny-live">● REC</span></div>
+          <div class="level-row">
+            <div><small>FASE ATUAL</small><strong id="levelNumber">01<span>/100</span></strong></div>
+            <div class="biome-chip" id="biomeChip">QUINTAL CÓSMICO</div>
+          </div>
+          <div class="progress-track"><div id="levelProgress" style="width:1%"></div></div>
+          <div class="stats-grid">
+            <div class="stat"><small>VIDAS</small><strong id="lives">♥ ♥ ♥</strong></div>
+            <div class="stat"><small>MOEDAS</small><strong id="coins">0 <i>◈</i></strong></div>
+            <div class="stat"><small>FRAGMENTOS</small><strong id="shards">0/3</strong></div>
+            <div class="stat"><small>PONTOS</small><strong id="score">000000</strong></div>
+          </div>
+        </section>
+
+        <section class="panel mission-panel">
+          <div class="panel-heading"><span>MISSÃO ABSURDA</span><span class="mission-icon">✳</span></div>
+          <h3 id="missionTitle">A coleta do nada</h3>
+          <p id="missionText">Ache os três fragmentos da realidade. Eles estão por aí. Provavelmente.</p>
+          <div class="objective-list">
+            <div class="objective" id="objectiveOne"><span>01</span><b>Encontrar fragmentos</b><i>○</i></div>
+            <div class="objective" id="objectiveTwo"><span>02</span><b>Evitar criaturas</b><i>○</i></div>
+            <div class="objective" id="objectiveThree"><span>03</span><b>Entrar no portal</b><i>○</i></div>
+          </div>
+        </section>
+
+        <section class="panel anomaly-panel">
+          <div class="panel-heading"><span>ANOMALIA DETECTADA</span><span class="warning-symbol">⚠</span></div>
+          <div class="anomaly-name" id="anomalyName">Nenhuma. Ainda.</div>
+          <p id="anomalyText">A física está funcionando por acidente.</p>
+          <div class="anomaly-tag" id="anomalyTag">RISCO: IMPREVISÍVEL</div>
+        </section>
+
+        <section class="panel records-panel">
+          <div class="panel-heading"><span>REGISTRO DE DESASTRES</span><button class="text-button" id="recordsReset">ZERAR</button></div>
+          <div class="record-line"><span>Maior fase alcançada</span><b id="bestLevel">01</b></div>
+          <div class="record-line"><span>Fases concluídas</span><b id="completedLevels">0</b></div>
+          <div class="record-line"><span>Partidas iniciadas</span><b id="runs">0</b></div>
+        </section>
+        <div class="footer-note"><span class="pixel-heart">♥</span> FEITO DE NADA, COM MUITO ESFORÇO.</div>
+      </aside>
+    </main>
+
+    <footer class="site-footer"><span>© 2026 NADA FAZ SENTIDO STUDIOS</span><span>SE VOCÊ ENTENDEU, EXPLIQUE PARA NÓS.</span><span>PIXELS: 100% QUESTIONÁVEIS</span></footer>
+  </div>
+
+  <div class="modal-backdrop" id="levelModal" hidden>
+    <section class="modal-card">
+      <div class="modal-heading"><div><small>MAPA DA CONFUSÃO</small><h2>Seleção de fases</h2></div><button class="close-button" data-close="levelModal">×</button></div>
+      <p class="modal-description">As fases bloqueadas ainda não foram inventadas para você.</p>
+      <div class="level-grid" id="levelGrid"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="shopModal" hidden>
+    <section class="modal-card shop-card">
+      <div class="modal-heading"><div><small>ECONOMIA SUSPEITA</small><h2>Loja de aparências</h2></div><button class="close-button" data-close="shopModal">×</button></div>
+      <p class="modal-description">Só cosméticos. Nenhuma vantagem injusta. Até o chapéu precisa trabalhar.</p>
+      <div class="shop-grid" id="shopGrid"></div>
+      <div class="shop-balance">SEU SALDO: <b id="shopCoins">0</b> ◈</div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <section class="modal-card help-card">
+      <div class="modal-heading"><div><small>MANUAL NÃO OFICIAL</small><h2>Como sobreviver ao nada</h2></div><button class="close-button" data-close="helpModal">×</button></div>
+      <div class="help-content">
+        <p><b>Objetivo:</b> pegue os 3 fragmentos brilhantes e entre no portal roxo.</p>
+        <p><b>Movimento:</b> use WASD ou as setas. No celular, use o controle na tela.</p>
+        <p><b>Cuidado:</b> encostar nas criaturas custa uma vida. Você tem 3 por fase.</p>
+        <p><b>Anomalias:</b> cada fase tem uma regra especial. Leia o painel antes de culpar o teclado.</p>
+        <p><b>Progresso:</b> fases liberadas, moedas e cosméticos ficam salvos neste navegador.</p>
+        <p><b>Dica:</b> às vezes o melhor plano é não ter plano nenhum. Mas continue andando.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="game.js" defer></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
