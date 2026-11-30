@@ -6,7 +6,7 @@
   const PIECES = {w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
   const state = {
     activeTab:"chess",requiredType:null,requiredLevel:0,Chess:null,chess:null,chessSelected:null,chessTargets:[],
-    engine:null,engineReady:false,engineLoading:false,engineThinking:false,engineLines:new Map(),chessPlies:0,chessHistory:[],
+    engine:null,engineReady:false,engineLoading:false,engineThinking:false,engineIgnoreNextBestmove:false,engineLines:new Map(),chessPlies:0,chessHistory:[],
     checkers:null,cube:null,cubeHistory:[]
   };
 
@@ -68,7 +68,7 @@
       state.engine=createEngineWorker();
       state.engine.onmessage=event=>handleEngineLine(String(event.data||""));
       state.engine.onerror=()=>{
-        state.engineLoading=false;
+        state.engineLoading=false;state.engineThinking=false;
         $("engineLevel").textContent="MOTOR INDISPONÍVEL";
         $("chessStatus").textContent="O motor remoto não carregou. Verifique a conexão e tente novamente.";
         $("chessCommentary").textContent="“Eu poderia pensar sozinho, mas hoje não trouxe meu cérebro reserva.”";
@@ -107,6 +107,7 @@
       return;
     }
     if(line.startsWith("bestmove ")) {
+      if(state.engineIgnoreNextBestmove){state.engineIgnoreNextBestmove=false;state.engineThinking=false;state.engineLines.clear();renderChess();return;}
       const best=(line.split(/\s+/)[1]||"");
       if(!best||best==="(none)"){finishChessIfNeeded();state.engineThinking=false;return;}
       let chosen=best,deliberate=false;
@@ -140,7 +141,9 @@
   }
   function newChessGame() {
     if(!state.Chess){loadChessRules().then(()=>newChessGame()).catch(()=>{$("chessStatus").textContent="Não foi possível carregar as regras do xadrez. Verifique sua conexão.";});return;}
-    state.chess=new state.Chess();state.chessSelected=null;state.chessTargets=[];state.chessPlies=0;state.chessHistory=[];state.engineThinking=false;state.engineLines.clear();
+    const stopPending=!!(state.engineReady&&state.engineThinking);
+    if(stopPending){state.engineIgnoreNextBestmove=true;state.engine.postMessage("stop");}
+    state.chess=new state.Chess();state.chessSelected=null;state.chessTargets=[];state.chessPlies=0;state.chessHistory=[];state.engineThinking=stopPending;state.engineLines.clear();
     $("chessCommentary").textContent="“Você tem brancas. Eu tenho um motor que ocupa mais neurônios que o seu pombo.”";
     $("chessStatus").textContent=state.engineReady?"Partida iniciada. Sua vez.":"Partida preparada. Aguardando Stockfish.";
     if(state.engineReady)state.engine.postMessage("ucinewgame");
@@ -182,7 +185,8 @@
     renderChess();
   }
   function requestEngineMove() {
-    if(!state.engineReady||!state.chess||state.chess.isGameOver()){$("chessStatus").textContent="Stockfish está indisponível. Não vou fingir que o PomboBot é Stockfish.";return;}
+    if(!state.chess||state.chess.isGameOver())return;
+    if(!state.engineReady){state.engineThinking=true;$("chessStatus").textContent="Seu lance foi registrado. Stockfish ainda está carregando; a resposta vem assim que o motor estiver pronto.";renderChess();return;}
     state.engineThinking=true;state.engineLines.clear();renderChess();
     $("chessStatus").textContent="Stockfish está calculando. Não cutuque o cérebro do pombo.";
     $("chessTurn").textContent="MOTOR PENSANDO · PRETAS";
