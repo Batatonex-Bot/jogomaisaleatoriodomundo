@@ -8,7 +8,7 @@ Um jogo de exploração e sobrevivência em pixel art, feito para navegador. A m
 
 O projeto é estático: não precisa de Node, banco de dados, conta ou servidor de jogo. Basta publicar os arquivos em qualquer hospedagem estática ou abrir por um servidor local.
 
-- **GitHub Pages:** o workflow em `.github/workflows/pages.yml` publica automaticamente o conteúdo de `main`. Ative Pages em Settings → Pages → Build and deployment → GitHub Actions, caso ainda não esteja habilitado.
+- **GitHub Pages:** o workflow em `.github/workflows/pages.yml` publica o conteúdo de `main`. É necessário ativar Pages uma vez em Settings → Pages → Build and deployment → GitHub Actions. A integração deste projeto não tem permissão para criar essa configuração automaticamente.
 - **Servidor local:** rode `python -m http.server 8000` na pasta do projeto e abra `http://localhost:8000`.
 - **Controles:** WASD ou setas. ESC pausa. R reinicia a fase. M alterna o som. No celular aparecem controles de toque.
 
@@ -17,12 +17,15 @@ O projeto é estático: não precisa de Node, banco de dados, conta ou servidor 
 - 100 fases distribuídas em 10 biomas, com título, mapa, distribuição de itens e combinação de perigos gerados por semente.
 - 10 setores: Quintal Cósmico, Supermercado Liminal, Deserto Molhado, Escritório das Bananas, Oceano de Concreto, Floresta de Gelatina, Estação do Wi-Fi, Castelo do Pão, Planeta do Nada e Dimensão Final do Absurdo.
 - 13 anomalias especiais: teclado possuído, pernas de foguete, gravidade de pudim, piso de sabão, neblina, chuva de meteoros, direções em debate, modo formiga, inflação de moedas, criaturas gigantes, chão de chiclete, chuva de dinheiro e espelho mal calibrado, além de fases normais.
-- Inimigos com perseguição, colisão, invulnerabilidade temporária, três vidas por fase e chefes especiais nas fases 10, 20, 30... 100.
+- Inimigos com perseguição, colisão, três vidas por fase e dez chefes setoriais com nomes, cores e padrões de disparada próprios nas fases 10, 20, 30... 100.
+- Pulso de energia com recarga: desativa criaturas comuns, enfraquece chefes e permite uma recompensa bônus por limpar a arena.
 - Fragmentos, moedas, pontuação, recompensas por fase, desbloqueio progressivo e seleção de fases liberadas.
 - Loja de cosméticos com seis visuais. Os itens são cosméticos: não aumentam velocidade, vida ou poder.
 - Efeitos, partículas, tremor de tela e áudio sintetizado pela Web Audio API.
 - Interface adaptada para desktop e celular, controles de toque, modo instalável (PWA) e cache para jogar offline depois do primeiro carregamento.
 - Salvamento local de progresso, recordes, moedas e cosméticos via `localStorage`.
+
+O documento de visão e progressão das 100 fases está em [`PLANO_DO_JOGO.md`](./PLANO_DO_JOGO.md).
 
 ## Estrutura
 
@@ -35,6 +38,7 @@ O projeto é estático: não precisa de Node, banco de dados, conta ou servidor 
 | `sw.js` | Cache dos arquivos para uso offline |
 | `favicon.svg` | Ícone pixel art |
 | `.github/workflows/pages.yml` | Publicação automática no GitHub Pages |
+| `PLANO_DO_JOGO.md` | Documento de conceito, progressão e roadmap |
 
 ## Decisões técnicas
 
