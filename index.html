@@ -60,11 +60,14 @@
               <div><button data-dir="left" aria-label="Esquerda">◀</button><button data-dir="down" aria-label="Baixo">▼</button><button data-dir="right" aria-label="Direita">▶</button></div>
             </div>
             <button class="pulse-touch" id="pulseTouchButton" aria-label="Usar pulso">✹</button>
+            <button class="jump-touch" id="jumpTouchButton" aria-label="Pular">↑</button>
+            <button class="view-touch" id="viewTouchButton" aria-label="Mudar dimensão">V</button>
           </div>
           <div class="frame-bottom">
             <div><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> <small>MOVER</small></div>
             <div><span class="keycap">ESC</span> <small>PAUSAR</small></div>
-            <div><span class="keycap">SPACE</span> <small>PULSO</small></div>
+            <div><span class="keycap">SPACE</span> <small>PULSO / PULO</small></div>
+            <div><span class="keycap">V</span> <small>DIMENSÃO</small></div>
             <div class="frame-build">BUILD 100.0 · v1.0.0</div>
           </div>
         </div>
@@ -75,6 +78,8 @@
           <button class="secondary-button pulse-button" id="pulseButton">✹ PULSO</button>
           <button class="secondary-button" id="levelsButton">▦ FASES</button>
           <button class="secondary-button" id="shopButton">✦ LOJA</button>
+          <button class="secondary-button challenge-launch" id="challengeButton">✧ ENIGMAS</button>
+          <button class="secondary-button view-launch" id="viewButton">V MUDAR DIMENSÃO</button>
         </div>
         <div class="quote-strip"><span class="quote-mark">“</span><span id="quoteText">A geladeira não está pronta para essa conversa.</span><span class="quote-author">— FILOSOFIA DO POMBO</span></div>
       </section>
@@ -101,8 +106,10 @@
           <p id="missionText">Ache os três fragmentos da realidade. Eles estão por aí. Provavelmente.</p>
           <div class="objective-list">
             <div class="objective" id="objectiveOne"><span>01</span><b>Encontrar fragmentos</b><i>○</i></div>
-            <div class="objective" id="objectiveTwo"><span>02</span><b>Desativar criaturas</b><i>○</i></div>
-            <div class="objective" id="objectiveThree"><span>03</span><b>Entrar no portal</b><i>○</i></div>
+            <div class="objective" id="objectiveTwo"><span>02</span><b>Encontrar chave dimensional</b><i>○</i></div>
+            <div class="objective" id="objectiveThree"><span>03</span><b>Desativar criaturas (extra)</b><i>○</i></div>
+            <div class="objective" id="objectiveFour"><span>04</span><b>Entrar no portal</b><i>○</i></div>
+            <div class="objective gate-objective" id="objectiveFive" hidden><span>05</span><b>Vencer o enigma do setor</b><i>○</i></div>
           </div>
         </section>
 
@@ -157,8 +164,72 @@
     </section>
   </div>
 
+
+  <div class="modal-backdrop challenge-backdrop" id="challengeModal" hidden>
+    <section class="challenge-window">
+      <header class="challenge-header">
+        <div><small>DEPARTAMENTO DE ENIGMAS</small><h2>Jogos que não deveriam existir</h2><p id="challengeGateLabel">Escolha um desafio. O pombo está julgando suas decisões.</p></div>
+        <button class="close-button" id="closeChallenge" aria-label="Fechar">×</button>
+      </header>
+      <nav class="challenge-tabs">
+        <button class="challenge-tab active" data-challenge-tab="chess">♟ Xadrez</button>
+        <button class="challenge-tab" data-challenge-tab="checkers">◈ Damas</button>
+        <button class="challenge-tab" data-challenge-tab="cube">▦ Cubo mágico</button>
+      </nav>
+      <section class="challenge-panel" id="chessPanel">
+        <div class="challenge-game-layout">
+          <div><div id="chessBoard" class="chess-board" aria-label="Tabuleiro de xadrez"></div><div class="board-footer"><span id="chessTurn">Brancas começam</span><span id="engineLevel">STOCKFISH · INICIALIZANDO</span></div></div>
+          <aside class="challenge-info">
+            <span class="challenge-tag">MOTOR FORTE · COM EGO MAIOR AINDA</span>
+            <h3>O pombo sabe jogar xadrez.</h3>
+            <p>Você joga de brancas. O motor usa Stockfish em WebAssembly e, de vez em quando, escolhe uma linha pior de propósito. Ele sempre confessa quando faz isso.</p>
+            <div id="chessStatus" class="game-status">Carregando as regras do xadrez…</div>
+            <div id="chessCommentary" class="engine-commentary">“Eu estudei 400 anos de teoria. Você trouxe um peão.”</div>
+            <div class="challenge-button-row"><button id="chessNew" class="primary-button">NOVA PARTIDA</button><button id="chessUndo" class="secondary-button">DESFAZER</button></div>
+            <div id="chessMoves" class="move-log">Nenhum movimento ainda.</div>
+          </aside>
+        </div>
+      </section>
+      <section class="challenge-panel" id="checkersPanel" hidden>
+        <div class="challenge-game-layout">
+          <div><div id="checkersBoard" class="checkers-board" aria-label="Tabuleiro de damas"></div><div class="board-footer"><span id="checkersTurn">Suas peças começam</span><span>CAPTURA OBRIGATÓRIA</span></div></div>
+          <aside class="challenge-info">
+            <span class="challenge-tag">DAMAS · SEM REUNIÃO DE CONDOMÍNIO</span>
+            <h3>O porteiro do tabuleiro.</h3>
+            <p>Jogue com as peças claras. Capturas são obrigatórias, sequências de captura continuam no mesmo turno e as damas podem voar na diagonal.</p>
+            <div id="checkersStatus" class="game-status">O rival está organizando as pedrinhas.</div>
+            <div id="checkersCommentary" class="engine-commentary">“Eu sou uma peça simples. Minhas intenções, nem tanto.”</div>
+            <div class="challenge-button-row"><button id="checkersNew" class="primary-button">NOVA PARTIDA</button><button id="checkersUndo" class="secondary-button">DESFAZER</button></div>
+          </aside>
+        </div>
+      </section>
+      <section class="challenge-panel" id="cubePanel" hidden>
+        <div class="cube-game-layout">
+          <div><div id="cubeNet" class="cube-net"></div><div class="cube-face-legend">U · TOPO &nbsp; D · BASE &nbsp; L · ESQUERDA &nbsp; R · DIREITA &nbsp; F · FRENTE &nbsp; B · TRÁS</div></div>
+          <aside class="challenge-info">
+            <span class="challenge-tag">CUBO MÁGICO · 6 FACES DE CONFUSÃO</span>
+            <h3>O cubo da geladeira.</h3>
+            <p>Gire as faces, descubra a sequência e tente voltar às seis cores. O botão de dica revela o próximo movimento da solução inversa.</p>
+            <div id="cubeStatus" class="game-status">O cubo está conspirando.</div>
+            <div id="cubeHint" class="engine-commentary">“Cada lado tem um lado. Isso foi profundo.”</div>
+            <div class="cube-moves" id="cubeMoves">
+              <button data-cube-move="U">U</button><button data-cube-move="U'">U′</button>
+              <button data-cube-move="D">D</button><button data-cube-move="D'">D′</button>
+              <button data-cube-move="L">L</button><button data-cube-move="L'">L′</button>
+              <button data-cube-move="R">R</button><button data-cube-move="R'">R′</button>
+              <button data-cube-move="F">F</button><button data-cube-move="F'">F′</button>
+              <button data-cube-move="B">B</button><button data-cube-move="B'">B′</button>
+            </div>
+            <div class="challenge-button-row"><button id="cubeScramble" class="primary-button">EMBARALHAR</button><button id="cubeHintButton" class="secondary-button">DICA</button><button id="cubeReset" class="secondary-button">RESETAR</button></div>
+          </aside>
+        </div>
+      </section>
+    </section>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="game.js" defer></script>
+  <script type="module" src="challenge-games.js"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
