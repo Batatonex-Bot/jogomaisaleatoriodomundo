@@ -106,7 +106,7 @@
     active:false, paused:true, level:1, score:0, lives:3, collected:0, seed:0,
     world:null, player:null, overlayMode:"intro", particles:[], floating:[], shake:0,
     meteorClock:0, meteor:null, flipClock:0, coinClock:0, lastQuote:0, pulseCooldown:0, pulseFx:null,
-    viewMode:"top", sidePlayer:null, sideKey:false, sidePromptClock:0
+    viewMode:"top", sidePlayer:null, sideKey:false, sidePromptClock:0, challengeResume:false
   };
   const held = new Set();
   const dirs = { up:["ArrowUp","KeyW"], down:["ArrowDown","KeyS"], left:["ArrowLeft","KeyA"], right:["ArrowRight","KeyD"] };
@@ -1015,12 +1015,23 @@
     ctx.globalAlpha=1;
   }
 
+  window.addEventListener("nada:challenge-open",()=>{
+    game.challengeResume = game.active && !game.paused;
+    if(game.challengeResume) game.paused = true;
+  });
+  window.addEventListener("nada:challenge-close",()=>{
+    if(game.challengeResume && game.active) game.paused = false;
+    game.challengeResume = false;
+  });
+
   window.addEventListener("nada:challenge-complete",event=>{
     const detail=event.detail||{},required=gateTypeForLevel(game.level);
     if(detail.level!==game.level||detail.type!==required)return;
     if(!save.gates.includes(game.level))save.gates.push(game.level);
     persist();updateHud();
+    game.challengeResume=false;
     $("challengeModal").hidden=true;
+    window.dispatchEvent(new CustomEvent("nada:challenge-close"));
     showOverlay("gatecleared","ENIGMA VENCIDO.","O fiscal assinou o documento. O portal do setor foi liberado. Volte ao jogo e atravesse a saída.","CONTINUAR","CARIMBO OFICIAL","✓");
   });
 
@@ -1089,7 +1100,9 @@
   }
 
   function closeModals() {
+    const challengeWasOpen = !$("challengeModal").hidden;
     for(const id of ["levelModal","shopModal","helpModal","challengeModal"])$(id).hidden=true;
+    if(challengeWasOpen) window.dispatchEvent(new CustomEvent("nada:challenge-close"));
   }
 
   $("overlayAction").addEventListener("click",()=>{
