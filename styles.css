@@ -191,3 +191,8 @@ h1 em{font-style:normal;color:var(--yellow);text-shadow:3px 3px 0 #6b5c2b}
 @media(max-width:820px){.challenge-game-layout,.cube-game-layout{grid-template-columns:minmax(0,1fr);gap:15px}.chess-board,.checkers-board,.cube-net{margin:0 auto}.challenge-info{padding:0}.challenge-window{padding:16px}.challenge-info h3{font-size:18px}}
 @media(max-width:760px){.jump-touch,.view-touch{display:block}.touch-controls{bottom:12px}.challenge-launch{grid-column:span 2}.view-launch{grid-column:span 2}}
 @media(max-width:480px){.challenge-header h2{font-size:20px}.challenge-tabs{gap:5px}.challenge-tab{padding:8px 9px;font-size:8px}.challenge-window{padding:12px}.chess-board,.checkers-board{border-width:3px}.chess-piece{font-size:clamp(19px,7vw,32px)}}
+
+/* Contextual touch buttons: pulse in top-down, jump in side-view. */
+.jump-touch{display:none}
+.canvas-wrap.side-view .jump-touch{display:block}
+.canvas-wrap.side-view .pulse-touch{display:none}
