@@ -646,14 +646,14 @@
   function updatePulseUI() {
     const button=$("pulseButton");
     const touch=$("pulseTouchButton");
-    const cooling=game.pulseCooldown>0;
-    const label=cooling ? "✹ PULSO " + game.pulseCooldown.toFixed(1) + "s" : "✹ PULSO";
-    if(button){button.textContent=label;button.disabled=cooling||!game.active||game.paused;}
-    if(touch){touch.disabled=cooling||!game.active||game.paused;touch.style.opacity=cooling?".45":"1";}
+    const cooling=game.pulseCooldown>0,side=game.viewMode==="side";
+    const label=side?"↑ PULO":cooling ? "✹ PULSO " + game.pulseCooldown.toFixed(1) + "s" : "✹ PULSO";
+    if(button){button.textContent=label;button.disabled=side||cooling||!game.active||game.paused;}
+    if(touch){touch.disabled=side||cooling||!game.active||game.paused;touch.style.opacity=side||cooling?".45":"1";}
   }
 
   function activatePulse() {
-    if(!game.active || game.paused || !game.player) return;
+    if(!game.active || game.paused || !game.player || game.viewMode!=="top") return;
     if(game.pulseCooldown>0){notify("O pulso ainda está recarregando.");return;}
     game.pulseCooldown=4.5;
     game.pulseFx={x:game.player.x,y:game.player.y,time:0};
@@ -885,6 +885,8 @@
       const distance = Math.hypot(game.player.x-game.world.rift.x,game.player.y-game.world.rift.y);
       if (distance > 34) { notify("Chegue perto do rasgo azul para atravessar dimensões."); return; }
       game.viewMode = "side";
+      $("canvasWrap").classList.add("side-view");
+      updatePulseUI();
       game.sidePlayer = {x:62,y:350,vx:0,vy:0,w:18,h:24,onGround:false,anim:0,jumpWasDown:false};
       held.clear();
       announce("PERSPECTIVA LATERAL · GRAVIDADE ATIVADA");
@@ -901,6 +903,8 @@
     }
     if (!game.sideKey) { notify("Ainda falta a chave que fica no alto da sala."); return; }
     game.viewMode = "top";
+    $("canvasWrap").classList.remove("side-view");
+    updatePulseUI();
     game.player.x = game.world.rift.x;
     game.player.y = game.world.rift.y;
     game.player.vx = 0; game.player.vy = 0;
