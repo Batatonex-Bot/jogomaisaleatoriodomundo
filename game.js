@@ -374,6 +374,7 @@
     game.world = generateWorld(game.level,game.seed);
     game.player = {x:game.world.start.x,y:game.world.start.y,vx:0,vy:0,r:game.world.anomaly.id==="tiny"?5:9,invulnerable:0,blink:0};
     game.viewMode = "top";
+    $("canvasWrap").classList.remove("side-view");
     game.sidePlayer = null;
     game.sideKey = false;
     game.sidePromptClock = 0;
