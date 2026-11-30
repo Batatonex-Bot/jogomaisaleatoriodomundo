@@ -100,7 +100,7 @@
   let game = {
     active:false, paused:true, level:1, score:0, lives:3, collected:0, seed:0,
     world:null, player:null, overlayMode:"intro", particles:[], floating:[], shake:0,
-    meteorClock:0, meteor:null, flipClock:0, coinClock:0, lastQuote:0
+    meteorClock:0, meteor:null, flipClock:0, coinClock:0, lastQuote:0, pulseCooldown:0, pulseFx:null
   };
   const held = new Set();
   const dirs = { up:["ArrowUp","KeyW"], down:["ArrowDown","KeyS"], left:["ArrowLeft","KeyA"], right:["ArrowRight","KeyD"] };
@@ -281,8 +281,9 @@
     $("anomalyTag").textContent = world.anomaly.tag;
     $("objectiveOne").classList.toggle("done",game.collected>=3);
     $("objectiveOne").querySelector("i").textContent = game.collected>=3 ? "✓" : game.collected + "/3";
-    $("objectiveTwo").classList.toggle("done",game.lives>0);
-    $("objectiveTwo").querySelector("i").textContent = game.lives>0 ? "✓" : "!";
+    const allEnemiesCleared = world.enemies.every(e=>!e.alive);
+    $("objectiveTwo").classList.toggle("done",allEnemiesCleared);
+    $("objectiveTwo").querySelector("i").textContent = allEnemiesCleared ? "✓" : String(world.enemies.filter(e=>e.alive).length);
     $("objectiveThree").classList.toggle("done",game.collected>=3 && game.active);
     $("objectiveThree").querySelector("i").textContent = game.collected>=3 ? "◎" : "○";
     $("quoteText").textContent = world.quote;
@@ -355,6 +356,8 @@
     game.meteor = null;
     game.flipClock = 0;
     game.coinClock = 0;
+    game.pulseCooldown = 0;
+    game.pulseFx = null;
     held.clear();
     save.lastLevel = game.level;
     persist();
@@ -394,7 +397,8 @@
     if (!game.active || game.paused) return;
     game.active = false;
     held.clear();
-    const reward = 25 + game.level + (game.world.anomaly.id==="double" ? 20 : 0);
+    const clearedArena = game.world.enemies.every(e=>!e.alive);
+    const reward = 25 + game.level + (game.world.anomaly.id==="double" ? 20 : 0) + (clearedArena ? 30 : 0);
     save.coins += reward;
     save.completed = Math.max(save.completed,game.level);
     save.unlocked = Math.max(save.unlocked,Math.min(100,game.level+1));
@@ -471,6 +475,9 @@
     if (!game.active || game.paused || !game.world || !game.player) return;
     const world = game.world, player = game.player, mod = world.anomaly.id;
     world.time += dt;
+    game.pulseCooldown = Math.max(0,game.pulseCooldown-dt);
+    if (game.pulseFx) { game.pulseFx.time += dt; if (game.pulseFx.time > 0.42) game.pulseFx = null; }
+    updatePulseUI();
     player.invulnerable = Math.max(0,player.invulnerable-dt);
     player.blink += dt;
     game.shake = Math.max(0,game.shake-dt*18);
@@ -576,6 +583,52 @@
     game.floating=game.floating.filter(f=>f.life>0);
 
     if (game.collected>=3 && Math.hypot(player.x-world.exit.x,player.y-world.exit.y)<24) winLevel();
+  }
+
+
+  function updatePulseUI() {
+    const button=$("pulseButton");
+    const touch=$("pulseTouchButton");
+    const cooling=game.pulseCooldown>0;
+    const label=cooling ? "✹ PULSO " + game.pulseCooldown.toFixed(1) + "s" : "✹ PULSO";
+    if(button){button.textContent=label;button.disabled=cooling||!game.active;}
+    if(touch){touch.disabled=cooling||!game.active;touch.style.opacity=cooling?".45":"1";}
+  }
+
+  function activatePulse() {
+    if(!game.active || game.paused || !game.player) return;
+    if(game.pulseCooldown>0){notify("O pulso ainda está recarregando.");return;}
+    game.pulseCooldown=4.5;
+    game.pulseFx={x:game.player.x,y:game.player.y,time:0};
+    let affected=0, defeated=0, gained=0;
+    for(const enemy of game.world.enemies) {
+      if(!enemy.alive || Math.hypot(game.player.x-enemy.x,game.player.y-enemy.y)>108) continue;
+      affected++;
+      enemy.stun=1.8;
+      if(enemy.boss) {
+        enemy.hp--;
+        if(enemy.hp<=0) {
+          enemy.alive=false; defeated++; gained+=35; game.score+=250;
+          floatText(enemy.x,enemy.y-25,"CHEFE DERROTADO!","#ffe17a");
+          burst(enemy.x,enemy.y,"#ff657f",25);
+        } else {
+          floatText(enemy.x,enemy.y-22,"-1 ESCUDO","#ffe17a");
+          burst(enemy.x,enemy.y,"#ff9e82",12);
+          game.score+=35;
+        }
+      } else {
+        enemy.alive=false; defeated++; gained+=5; game.score+=70;
+        burst(enemy.x,enemy.y,game.world.biome.enemy,13);
+        floatText(enemy.x,enemy.y-18,"DESLIGADO","#b7ffe5");
+      }
+    }
+    if(gained>0){save.coins+=gained;persist();}
+    game.shake=affected?3:0;
+    beep(affected?420:240,0.18,"triangle",0.05);
+    updateHud();
+    if(defeated>0) notify(defeated+" criatura(s) desativada(s). A paz durou pouco.");
+    else if(affected>0) notify("Chefe atordoado. Continue usando o pulso.");
+    else notify("Pulso disparado. Nenhum pombo foi convencido.");
   }
 
   function drawPixelCharacter(x,y,color,scale,skinId,blink) {
@@ -693,6 +746,12 @@
     }
 
     for(const enemy of world.enemies)if(enemy.alive)drawEnemy(enemy,time);
+    if(game.pulseFx) {
+      const t=game.pulseFx.time/0.42, radius=18+t*100;
+      ctx.save();ctx.globalAlpha=1-t;ctx.strokeStyle=biome.accent;ctx.lineWidth=4-t*2;
+      ctx.beginPath();ctx.arc(game.pulseFx.x,game.pulseFx.y,radius,0,Math.PI*2);ctx.stroke();
+      ctx.strokeStyle="#ffffff";ctx.lineWidth=1;ctx.beginPath();ctx.arc(game.pulseFx.x,game.pulseFx.y,radius-7,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
     if(game.meteor) {
       const m=game.meteor;
       const blink=Math.sin(time*26)>0;
@@ -815,6 +874,8 @@
   });
   $("pauseButton").addEventListener("click",pauseGame);
   $("restartButton").addEventListener("click",restartLevel);
+  $("pulseButton").addEventListener("click",activatePulse);
+  $("pulseTouchButton").addEventListener("click",activatePulse);
   $("levelsButton").addEventListener("click",()=>openModal("levelModal"));
   $("shopButton").addEventListener("click",()=>openModal("shopModal"));
   $("helpButton").addEventListener("click",()=>openModal("helpModal"));
@@ -841,6 +902,7 @@
       return;
     }
     if(e.code==="KeyR" && game.active){restartLevel();return;}
+    if(e.code==="Space"){if(!e.repeat)activatePulse();return;}
     if(e.code==="KeyM"){save.muted=!save.muted;persist();$("soundButton").textContent=save.muted?"♫̸":"♫";return;}
     held.add(e.code);
   });
