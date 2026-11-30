@@ -157,7 +157,7 @@ Uma versão é considerada pronta para publicação quando:
 
 ## 11. Perspectiva dupla e puzzles dimensionais
 
-Cada fase agora contém um rasgo dimensional. A área principal usa a perspectiva superior: o jogador explora o labirinto, coleta os três fragmentos, desvia das criaturas e procura o rasgo. Ao pressionar **V** perto dele, a câmera muda para uma sala lateral de plataforma.
+Cada fase agora contém um rasgo dimensional e uma entre quatro variações da sala lateral. A área principal usa a perspectiva superior: o jogador explora o labirinto, coleta os três fragmentos, desvia das criaturas e procura o rasgo. Ao pressionar **V** perto dele, a câmera muda para uma sala lateral de plataforma.
 
 Na perspectiva lateral, a gravidade entra em ação. O jogador corre, salta entre plataformas, evita pequenos perigos e alcança a chave dimensional localizada no alto. Depois precisa chegar ao portal de retorno e pressionar **V** para voltar à vista superior. A chave é obrigatória para abrir a saída principal.
 
