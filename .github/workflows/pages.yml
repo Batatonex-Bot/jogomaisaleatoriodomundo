@@ -23,14 +23,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Configure Pages
+        id: configure_pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
+        continue-on-error: true
+
+      - name: Explain one-time Pages setup
+        if: steps.configure_pages.outcome != 'success'
+        run: echo "::warning title=GitHub Pages setup required::Open Settings > Pages and select GitHub Actions as the build source. Then run this workflow again."
+
       - name: Upload site
+        if: steps.configure_pages.outcome == 'success'
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
       - name: Deploy
+        if: steps.configure_pages.outcome == 'success'
         id: deployment
         uses: actions/deploy-pages@v4
