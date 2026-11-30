@@ -2,58 +2,74 @@
 
 **Nada faz sentido. Esse é o objetivo.**
 
-Um jogo de exploração e sobrevivência em pixel art, feito para navegador. A missão muda de humor a cada fase: pegue três fragmentos, evite as criaturas e encontre o portal. São **100 fases**, dez setores temáticos, anomalias que modificam as regras e chefes em todas as décimas fases.
+Arcade de exploração e sobrevivência em pixel art para navegador. A campanha tem 100 fases, dez setores, mapas gerados proceduralmente, mudanças de perspectiva, puzzles obrigatórios nos checkpoints e uma coleção pouco confiável de personagens.
 
 ## Jogar
 
-O projeto é estático: não precisa de Node, banco de dados, conta ou servidor de jogo. Basta publicar os arquivos em qualquer hospedagem estática ou abrir por um servidor local.
+O projeto é estático: não precisa de servidor de partida, banco de dados ou conta.
 
-- **GitHub Pages:** o workflow em `.github/workflows/pages.yml` publica o conteúdo de `main`. É necessário ativar Pages uma vez em Settings → Pages → Build and deployment → GitHub Actions. A integração deste projeto não tem permissão para criar essa configuração automaticamente.
 - **Servidor local:** rode `python -m http.server 8000` na pasta do projeto e abra `http://localhost:8000`.
-- **Controles:** WASD ou setas. ESC pausa. R reinicia a fase. M alterna o som. No celular aparecem controles de toque.
+- **GitHub Pages:** ative Pages em Settings → Pages → Build and deployment → GitHub Actions. O workflow `.github/workflows/pages.yml` publica o conteúdo de `main` depois dessa configuração inicial.
+- **Controles superiores:** WASD/setas para andar, SPACE para o pulso, V perto do rasgo azul para alternar dimensão, ESC para pausar, R para reiniciar e M para som.
+- **Controles laterais:** A/D ou setas para correr, SPACE para pular e V perto do portal de retorno.
+- **Celular:** use o direcional na tela, o botão de pulo e o botão V.
 
-## O que existe no jogo
+## Campanha e mecânicas
 
-- 100 fases distribuídas em 10 biomas, com título, mapa, distribuição de itens e combinação de perigos gerados por semente.
-- 10 setores: Quintal Cósmico, Supermercado Liminal, Deserto Molhado, Escritório das Bananas, Oceano de Concreto, Floresta de Gelatina, Estação do Wi-Fi, Castelo do Pão, Planeta do Nada e Dimensão Final do Absurdo.
-- 13 anomalias especiais: teclado possuído, pernas de foguete, gravidade de pudim, piso de sabão, neblina, chuva de meteoros, direções em debate, modo formiga, inflação de moedas, criaturas gigantes, chão de chiclete, chuva de dinheiro e espelho mal calibrado, além de fases normais.
-- Inimigos com perseguição, colisão, três vidas por fase e dez chefes setoriais com nomes, cores e padrões de disparada próprios nas fases 10, 20, 30... 100.
-- Pulso de energia com recarga: desativa criaturas comuns, enfraquece chefes e permite uma recompensa bônus por limpar a arena.
-- Fragmentos, moedas, pontuação, recompensas por fase, desbloqueio progressivo e seleção de fases liberadas.
-- Loja de cosméticos com seis visuais. Os itens são cosméticos: não aumentam velocidade, vida ou poder.
-- Efeitos, partículas, tremor de tela e áudio sintetizado pela Web Audio API.
-- Interface adaptada para desktop e celular, controles de toque, modo instalável (PWA) e cache para jogar offline depois do primeiro carregamento.
-- Salvamento local de progresso, recordes, moedas e cosméticos via `localStorage`.
+- **100 fases em 10 biomas**, com título, mapa, obstáculos, itens e distribuição de criaturas gerados proceduralmente.
+- **Dois pontos de vista:** exploração de cima, em estilo arcade, e plataformas de lado com gravidade e saltos. Todo nível possui um rasgo dimensional; encontrar a chave na sala lateral é obrigatório para liberar o portal principal.
+- **Três fragmentos** por fase, criaturas perseguindo o jogador, três vidas e pulso de energia com recarga.
+- **Chefes setoriais** nas fases 10, 20, 30... 100, com nome, cor e padrão de disparada próprios.
+- **Portões de puzzle:** nos checkpoints, o portal também exige uma vitória no desafio do setor. A sequência alterna entre xadrez, damas e cubo mágico.
+- **Xadrez:** regras legais completas com `chess.js`, contra Stockfish 19 Lite em WebAssembly. O motor normalmente escolhe sua melhor linha, mas pode escolher deliberadamente uma linha inferior e confessar a decisão. Se vencer, provoca; se perder, admite.
+- **Damas:** captura obrigatória, sequência de capturas, coroação e damas que percorrem diagonais, contra um rival com busca minimax.
+- **Cubo mágico:** seis faces com movimentos reais calculados por coordenadas 3D, embaralhamento, dica que desfaz o último movimento e verificação de solução.
+- **Loja cosmética**, moedas, pontos, efeitos, sons sintetizados, controles móveis e progresso local.
+- **PWA:** pode ser instalada e os arquivos principais ficam em cache para abrir offline. O motor de xadrez e as regras do xadrez são carregados de CDN sob demanda, então a primeira partida de xadrez exige internet.
 
-O documento de visão e progressão das 100 fases está em [`PLANO_DO_JOGO.md`](./PLANO_DO_JOGO.md).
+## Progressão dos enigmas
+
+| Checkpoint | Desafio exigido |
+|---|---|
+| Fase 10 | Xadrez |
+| Fase 20 | Damas |
+| Fase 30 | Cubo mágico |
+| Fase 40 | Xadrez |
+| Fase 50 | Damas |
+| Fase 60 | Cubo mágico |
+| Fase 70 | Xadrez |
+| Fase 80 | Damas |
+| Fase 90 | Cubo mágico |
+| Fase 100 | Xadrez |
+
+Os três jogos podem ser abertos pelo botão **ENIGMAS** a qualquer momento. Nos checkpoints, só vencer o desafio indicado libera o portão.
 
 ## Estrutura
 
 | Arquivo | Função |
 |---|---|
-| `index.html` | Interface, HUD, modais e canvas |
-| `styles.css` | Layout responsivo e identidade visual |
-| `game.js` | Motor, mapas, fases, física, inimigos, itens, loja e áudio |
+| `index.html` | Interface, HUD, controles e modais |
+| `styles.css` | Identidade visual e layout responsivo |
+| `game.js` | Campanha, mapas, física, inimigos, perspectivas e progressão |
+| `challenge-games.js` | Xadrez, Stockfish, damas e cubo mágico |
 | `manifest.webmanifest` | Metadados de instalação PWA |
-| `sw.js` | Cache dos arquivos para uso offline |
+| `sw.js` | Cache local dos arquivos do jogo |
 | `favicon.svg` | Ícone pixel art |
-| `.github/workflows/pages.yml` | Publicação automática no GitHub Pages |
-| `PLANO_DO_JOGO.md` | Documento de conceito, progressão e roadmap |
+| `PLANO_DO_JOGO.md` | Documento de conceito e progressão |
+| `THIRD_PARTY_NOTICES.md` | Créditos e licenças de dependências |
 
-## Decisões técnicas
+## Salvamento e privacidade
 
-A arte é desenhada proceduralmente no Canvas e os efeitos sonoros são sintetizados no navegador. Isso mantém o projeto leve e elimina downloads enormes de imagens repetidas. O objetivo é oferecer bastante conteúdo e variedade, não ocupar 1 GB do armazenamento do jogador à toa.
+O progresso, as moedas, cosméticos e checkpoints resolvidos ficam no `localStorage` do navegador. Não há contas, placar online nem envio de partidas para um servidor próprio.
 
-Não há backend nem multiplayer nesta versão. O progresso pertence ao navegador/dispositivo em que a pessoa joga; limpar os dados do site ou trocar de navegador pode apagar esse progresso.
+O motor Stockfish e a biblioteca de regras do xadrez são baixados sob demanda de CDNs públicas. As posições da partida são enviadas ao Stockfish local no navegador por UCI; não há API própria para enviar suas jogadas.
 
-## Próximas expansões possíveis
+## Peso do projeto
 
-- placar online e sincronização de progresso;
-- modo cooperativo;
-- editor e compartilhamento de fases;
-- mais chefes com padrões próprios;
-- desafios diários e conquistas.
+A arte e os mapas são gerados pelo próprio código. O jogo não precisa de 1 GB de imagens repetidas. O Stockfish Lite é o único download maior, feito apenas quando o jogador abre o xadrez.
 
-## Licença
+## Publicação
 
-Uso e distribuição deste projeto ficam sujeitos à licença definida pelo proprietário do repositório.
+Após ativar GitHub Pages em Settings → Pages → Build and deployment → GitHub Actions, o endereço padrão será:
+
+`https://batatonex-bot.github.io/jogomaisaleatoriodomundo/`
