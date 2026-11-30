@@ -78,6 +78,7 @@
         $("engineLevel").textContent="MOTOR INDISPONÍVEL";
         $("chessStatus").textContent="O motor remoto não carregou. Verifique a conexão e tente novamente.";
         $("chessCommentary").textContent="“Eu poderia pensar sozinho, mas hoje não trouxe meu cérebro reserva.”";
+        renderChess();
       };
       state.engine.postMessage("uci");
       state.engine._timeout=setTimeout(()=>{
