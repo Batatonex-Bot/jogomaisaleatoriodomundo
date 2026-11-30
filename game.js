@@ -919,6 +919,7 @@
 
   function updateSideView(dt) {
     const p=game.sidePlayer;
+    game.sidePromptClock = Math.max(0,game.sidePromptClock-dt);
     if(!p)return;
     p.anim+=dt;
     const left=held.has("ArrowLeft")||held.has("KeyA");
