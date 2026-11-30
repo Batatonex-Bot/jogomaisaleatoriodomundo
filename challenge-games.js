@@ -24,6 +24,7 @@
       ?"FASE "+state.requiredLevel+" · PARA LIBERAR O PORTAL, VENÇA: "+(names[state.requiredType]||state.requiredType.toUpperCase())+"."
       :"Escolha um desafio. O pombo está julgando suas decisões.";
     $("challengeModal").hidden=false;
+    window.dispatchEvent(new CustomEvent("nada:challenge-open",{detail:{type:state.requiredType,level:state.requiredLevel}}));
     switchTab(type||state.activeTab);
   }
   function switchTab(tab) {
@@ -35,8 +36,13 @@
     if(tab==="cube"&&!state.cube)newCubeGame();
   }
   $("challengeButton")?.addEventListener("click",()=>openChallenges());
-  $("closeChallenge")?.addEventListener("click",()=>$("challengeModal").hidden=true);
-  $("challengeModal")?.addEventListener("click",e=>{if(e.target===$("challengeModal"))$("challengeModal").hidden=true;});
+  function closeChallengeModal(){
+    if($("challengeModal").hidden)return;
+    $("challengeModal").hidden=true;
+    window.dispatchEvent(new CustomEvent("nada:challenge-close"));
+  }
+  $("closeChallenge")?.addEventListener("click",closeChallengeModal);
+  $("challengeModal")?.addEventListener("click",e=>{if(e.target===$("challengeModal"))closeChallengeModal();});
   document.querySelectorAll("[data-challenge-tab]").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.challengeTab)));
   window.addEventListener("nada:open-challenges",e=>openChallenges(e.detail?.type,e.detail?.level));
 
