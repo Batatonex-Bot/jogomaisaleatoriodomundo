@@ -59,10 +59,12 @@
               <button data-dir="up" aria-label="Cima">▲</button>
               <div><button data-dir="left" aria-label="Esquerda">◀</button><button data-dir="down" aria-label="Baixo">▼</button><button data-dir="right" aria-label="Direita">▶</button></div>
             </div>
+            <button class="pulse-touch" id="pulseTouchButton" aria-label="Usar pulso">✹</button>
           </div>
           <div class="frame-bottom">
             <div><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> <small>MOVER</small></div>
             <div><span class="keycap">ESC</span> <small>PAUSAR</small></div>
+            <div><span class="keycap">SPACE</span> <small>PULSO</small></div>
             <div class="frame-build">BUILD 100.0 · v1.0.0</div>
           </div>
         </div>
@@ -70,6 +72,7 @@
         <div class="action-row">
           <button class="secondary-button" id="pauseButton">Ⅱ PAUSAR</button>
           <button class="secondary-button" id="restartButton">↻ REINICIAR FASE</button>
+          <button class="secondary-button pulse-button" id="pulseButton">✹ PULSO</button>
           <button class="secondary-button" id="levelsButton">▦ FASES</button>
           <button class="secondary-button" id="shopButton">✦ LOJA</button>
         </div>
@@ -98,7 +101,7 @@
           <p id="missionText">Ache os três fragmentos da realidade. Eles estão por aí. Provavelmente.</p>
           <div class="objective-list">
             <div class="objective" id="objectiveOne"><span>01</span><b>Encontrar fragmentos</b><i>○</i></div>
-            <div class="objective" id="objectiveTwo"><span>02</span><b>Evitar criaturas</b><i>○</i></div>
+            <div class="objective" id="objectiveTwo"><span>02</span><b>Desativar criaturas</b><i>○</i></div>
             <div class="objective" id="objectiveThree"><span>03</span><b>Entrar no portal</b><i>○</i></div>
           </div>
         </section>
