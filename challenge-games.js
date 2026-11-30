@@ -16,9 +16,9 @@
     if(state.requiredType===type&&state.requiredLevel===detail.level)$("challengeGateLabel").textContent="ENIGMA VENCIDO. O portal recebeu a notícia e está fingindo surpresa.";
   }
   function openChallenges(type,level) {
-    if(type)state.requiredType=type;
-    if(level)state.requiredLevel=level;
-    if(!state.requiredLevel)state.requiredLevel=window.NadaGame?.getLevel?.()||1;
+    const currentLevel=level||window.NadaGame?.getLevel?.()||1;
+    state.requiredLevel=currentLevel;
+    state.requiredType=type||window.NadaGame?.getRequiredChallenge?.()||null;
     const names={chess:"Xadrez",checkers:"Damas",cube:"Cubo mágico"};
     $("challengeGateLabel").textContent=state.requiredType
       ?"FASE "+state.requiredLevel+" · PARA LIBERAR O PORTAL, VENÇA: "+(names[state.requiredType]||state.requiredType.toUpperCase())+"."
@@ -409,5 +409,4 @@
   $("cubeReset").addEventListener("click",()=>{state.cube=solvedCube();state.cubeHistory=[];renderCube();$("cubeHint").textContent="Cubo restaurado. O caos foi temporariamente cancelado.";});
   $("cubeHintButton").addEventListener("click",()=>{if(!state.cubeHistory.length)return;cubeMove(inverseMove(state.cubeHistory[state.cubeHistory.length-1]),true);});
 
-  switchTab("chess");
 })();
