@@ -16,7 +16,7 @@ O projeto é estático: não precisa de Node, banco de dados, conta ou servidor 
 
 - 100 fases distribuídas em 10 biomas, com título, mapa, distribuição de itens e combinação de perigos gerados por semente.
 - 10 setores: Quintal Cósmico, Supermercado Liminal, Deserto Molhado, Escritório das Bananas, Oceano de Concreto, Floresta de Gelatina, Estação do Wi-Fi, Castelo do Pão, Planeta do Nada e Dimensão Final do Absurdo.
-- 14 anomalias: teclado possuído, pernas de foguete, gravidade de pudim, piso de sabão, neblina, chuva de meteoros, direções em debate, modo formiga, inflação de moedas, criaturas gigantes, chão de chiclete, chuva de dinheiro e espelho mal calibrado, além de fases normais.
+- 13 anomalias especiais: teclado possuído, pernas de foguete, gravidade de pudim, piso de sabão, neblina, chuva de meteoros, direções em debate, modo formiga, inflação de moedas, criaturas gigantes, chão de chiclete, chuva de dinheiro e espelho mal calibrado, além de fases normais.
 - Inimigos com perseguição, colisão, invulnerabilidade temporária, três vidas por fase e chefes especiais nas fases 10, 20, 30... 100.
 - Fragmentos, moedas, pontuação, recompensas por fase, desbloqueio progressivo e seleção de fases liberadas.
 - Loja de cosméticos com seis visuais. Os itens são cosméticos: não aumentam velocidade, vida ou poder.
