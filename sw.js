@@ -1,5 +1,5 @@
-const CACHE_NAME = "nada-faz-sentido-v1";
-const ASSETS = ["./", "./index.html", "./styles.css", "./game.js", "./manifest.webmanifest", "./favicon.svg"];
+const CACHE_NAME = "nada-faz-sentido-v2";
+const ASSETS = ["./", "./index.html", "./styles.css", "./game.js", "./challenge-games.js", "./manifest.webmanifest", "./favicon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
